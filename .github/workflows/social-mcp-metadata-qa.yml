@@ -20,7 +20,7 @@ jobs:
           set -euo pipefail
           git clone --depth 1 --branch add-socialmediascraper-node-local https://github.com/shisan12323/mcpmux-social-mcp-contribution.git registry
           cd registry
-          test "$(git rev-parse HEAD)" = "e859235485f0f12287d40700bb1c608e368c31e4"
+          test "$(git rev-parse HEAD)" = "56e4d54d25c9340a73307109997d9d527894ecf7"
           node --version
           npm --version
       - name: Install locked validator dependencies without scripts
@@ -32,6 +32,11 @@ jobs:
       - name: Check ID and alias conflicts
         working-directory: registry
         run: npm run check-conflicts
+      - name: Check install-source and publisher provenance
+        working-directory: registry
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: npm run check-provenance -- servers/org.socialmediascraper-node-local.json
       - name: Run complete metadata tests
         working-directory: registry
         run: npm test
