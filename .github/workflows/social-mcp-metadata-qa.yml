@@ -1,0 +1,37 @@
+name: Social MCP metadata QA
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  metadata:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      CI: "true"
+      npm_config_audit: "false"
+      npm_config_fund: "false"
+      npm_config_ignore_scripts: "true"
+      SOCIALMEDIASCRAPER_ENABLE_PAID_REQUESTS: "false"
+      SOCIALMEDIASCRAPER_PROCESS_BUDGET_USD: "0"
+    steps:
+      - name: Fetch exact public metadata commit
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch add-socialmediascraper-node-local https://github.com/shisan12323/mcpmux-social-mcp-contribution.git registry
+          cd registry
+          test "$(git rev-parse HEAD)" = "e859235485f0f12287d40700bb1c608e368c31e4"
+          node --version
+          npm --version
+      - name: Install locked validator dependencies without scripts
+        working-directory: registry
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Validate every registry definition
+        working-directory: registry
+        run: npm run validate:all
+      - name: Check ID and alias conflicts
+        working-directory: registry
+        run: npm run check-conflicts
+      - name: Run complete metadata tests
+        working-directory: registry
+        run: npm test
